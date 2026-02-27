@@ -1,7 +1,7 @@
 # NotifSense Android
 
 ![Android](https://img.shields.io/badge/Android-API%2026%2B-3DDC84?logo=android&logoColor=white)
-![Target SDK](https://img.shields.io/badge/Target%20SDK-34-0A66C2)
+![Target SDK](https://img.shields.io/badge/Target%20SDK-36-0A66C2)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material3-4285F4)
 ![PyTorch Lite](https://img.shields.io/badge/PyTorch%20Lite-1.13.1-EE4C2C?logo=pytorch&logoColor=white)
@@ -61,7 +61,7 @@ Detailed step-by-step walkthrough: `docs/WALKTHROUGH.md`
 
 ### Project SDK Targets
 - `compileSdk = 36`
-- `targetSdk = 34`
+- `targetSdk = 36`
 - `minSdk = 26`
 - Package: `com.notifsense`
 - ABI: `arm64-v8a`
@@ -76,11 +76,26 @@ Set-Location "C:\Users\adity\AndroidStudioProjects\notifsense"
 .\gradlew.bat :app:testDebugUnitTest
 ```
 
+### Quick Start (Android Studio)
+1. Open the project folder in Android Studio.
+2. Sync Gradle and confirm NDK `28.2.13676358` is installed.
+3. Build and run `app` on an `arm64-v8a` physical device.
+4. In app settings, grant:
+   - Notification access
+   - Activity recognition permission (Android 10+)
+5. Start the foreground service from the app home screen.
+
 ### Install Debug APK
 ```powershell
 adb install -r .\release\notifsense-v1.0-debug.apk
 adb shell am start -n com.notifsense/.MainActivity
 ```
+
+## Required Permissions
+- `android.permission.FOREGROUND_SERVICE` and `android.permission.FOREGROUND_SERVICE_DATA_SYNC`: Foreground runtime execution for inference/scheduler pipeline.
+- `android.permission.RECEIVE_BOOT_COMPLETED`: Optional auto-start on reboot when user enables run-on-boot.
+- `android.permission.ACTIVITY_RECOGNITION`: Improves context signal quality; app falls back if denied.
+- Notification listener binding (`BIND_NOTIFICATION_LISTENER_SERVICE`): User-enabled system setting for notification decisioning.
 
 ## Models and Artifact Sizes
 
@@ -144,6 +159,19 @@ It runs:
 - `:app:lintDebug`
 - `:app:testDebugUnitTest`
 
+## Verification Snapshot
+Validated locally on **February 27, 2026** using Windows Gradle wrapper:
+- `:app:assembleDebug` passed
+- `:app:testDebugUnitTest` passed (`11` tests, `0` failures)
+- `:app:lintDebug` passed (warnings only)
+- `:app:assembleRelease` passed
+
+## Troubleshooting
+- `JAVA_HOME is not set`: Set `JAVA_HOME` to Android Studio JBR, then run Gradle from PowerShell.
+- `Native build errors`: Verify NDK `28.2.13676358` and CMake availability in SDK Manager.
+- `LLM backend unavailable`: Confirm GGUF model is installed and `app/src/main/cpp/third_party/llama.cpp` is present in your build.
+- `No decisions shown`: Confirm notification access is enabled in system settings and foreground service is running.
+
 ## Suggested Release Process
 1. Keep model files out of APK.
 2. Publish only installable debug or properly signed release APK.
@@ -151,4 +179,4 @@ It runs:
 4. Tag version and upload screenshots in `docs/screenshots/`.
 
 ## License
-Add your preferred license file before publishing publicly.
+No OSS license file is currently included. By default, rights are reserved until a `LICENSE` file is added.

@@ -62,7 +62,8 @@ object LLMReasoningEngine {
         val response = LlamaRuntime.generate(
             prompt = prompt,
             maxTokens = TOKEN_BUDGET,
-            stop = "\n"
+            // Allow both required output lines ("Decision" + "Reason") before stopping generation.
+            stop = "\n\n"
         )?.trim()
         val latencyMs = SystemClock.elapsedRealtime() - start
 
